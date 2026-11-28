@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Literal, Optional
 from uuid import UUID
 from pydantic import ConfigDict
@@ -130,3 +131,10 @@ class ParsedResume(BaseModel):
         default_factory=list,
         description="Anything that fits none of the sections above (certifications, achievements, awards, etc.), one string each.",
     )
+
+class ResumeSummary(BaseModel):
+    id: UUID
+    filename: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

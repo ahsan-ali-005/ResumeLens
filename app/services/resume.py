@@ -1,25 +1,13 @@
+import asyncio
 from io import BytesIO
+from typing import Annotated
 from pypdf import PdfReader
-from fastapi import File, UploadFile, HTTPException, status
+from fastapi import UploadFile, File, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from app.models.models import Resume, User
 
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
-
-def extract_pdf_text(pdf_bytes: bytes) -> str:
-
-    pdf_file = BytesIO(pdf_bytes)
-    reader = PdfReader(pdf_file)
-    extracted_text = []
-
-    for page in reader.pages:
-        text = page.extract_text() or ""
-        extracted_text.append(text)
-
-    full_text = "\n".join(extracted_text)
-    full_text = full_text.replace("\x00", "")
-
-    return full_text.strip()
-
 
 
 async def validate_pdf_upload(file: UploadFile) -> bytes:
@@ -46,7 +34,6 @@ async def validate_pdf_upload(file: UploadFile) -> bytes:
     return pdf_bytes
 
 
-
 def extract_and_validate_pdf(pdf_bytes: bytes) -> str:
     try:
         reader = PdfReader(BytesIO(pdf_bytes))
@@ -64,7 +51,6 @@ def extract_and_validate_pdf(pdf_bytes: bytes) -> str:
             )
 
         texts = []
-
         for page in reader.pages:
             texts.append(page.extract_text() or "")
 
@@ -87,3 +73,19 @@ def extract_and_validate_pdf(pdf_bytes: bytes) -> str:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid or corrupted PDF file."
         ) from e
+
+
+async def upload_resume_service(file : Annotated[UploadFile, File()], session: AsyncSession, current_user : User) -> Resume:
+    
+    pdf_bytes = await validate_pdf_upload(file)
+    extracted_text = await asyncio.to_thread(
+        extract_and_validate_pdf,
+        pdf_bytes
+    )
+
+    resume = Resume(filename=file.filename, text=extracted_text, user_id=current_user.id)
+    session.add(resume)
+    await session.commit()
+    await session.refresh(resume)
+
+    return resume
