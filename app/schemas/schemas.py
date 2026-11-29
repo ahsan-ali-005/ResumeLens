@@ -138,3 +138,6 @@ class ResumeSummary(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+class ResumeRead(ResumeSummary):
+    text: str
