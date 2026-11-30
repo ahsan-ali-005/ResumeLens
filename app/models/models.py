@@ -39,6 +39,7 @@ class Resume(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     user_id: uuid.UUID = Field(foreign_key="user.id", ondelete="CASCADE", index=True)
     filename: str
+    storage_path: Optional[str] = Field(default=None)
     text: str
     parsed_data: Optional[dict[str, Any]] = Field(
         default=None, sa_column=Column(JSONB(none_as_null=True), nullable=True)

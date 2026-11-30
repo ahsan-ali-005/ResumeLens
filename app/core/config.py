@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     CELERY_BROKER : str
     ALLOWED_ORIGINS : List[str]
     FRONTEND_URL : str
+    GOOGLE_API_KEY : str
+    LLM_MODEL : str
     SUPABASE_URL : str
     SUPABASE_SECRET_KEY : str
     class Config:
