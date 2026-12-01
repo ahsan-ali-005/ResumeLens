@@ -136,8 +136,10 @@ class ResumeSummary(BaseModel):
     id: UUID
     filename: str
     created_at: datetime
+    pdf_url: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
+
 
 class ResumeRead(ResumeSummary):
     text: str

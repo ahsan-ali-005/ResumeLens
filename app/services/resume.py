@@ -6,6 +6,7 @@ from pypdf import PdfReader
 from sqlmodel import col, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models.models import Resume, User
+from app.schemas.schemas import ResumeRead, ResumeSummary
 
 MAX_FILE_SIZE = 5 * 1024 * 1024
 MAX_PAGES = 10
@@ -61,41 +62,125 @@ def extract_and_validate_pdf(pdf_bytes: bytes) -> str:
         raise _bad_request("Invalid or corrupted PDF file.") from e
 
 
-async def upload_resume_service(file: UploadFile, session: AsyncSession, current_user: User) -> Resume:
+async def generate_resume_signed_url(resume: Resume, supabase) -> str:
+
+    response = await supabase.storage.from_("Resumes").create_signed_url(
+        path=resume.storage_path,
+        expires_in=3600
+    )
+    return response["signedURL"]
+
+
+#services
+
+async def upload_resume_service(file: UploadFile, session: AsyncSession, current_user: User, supabase) -> Resume:
+
     pdf_bytes = await validate_pdf_upload(file)
     extracted_text = await asyncio.to_thread(extract_and_validate_pdf, pdf_bytes)
 
+    resume_id = uuid.uuid4()
+    filename = clean_filename(file.filename)
+
+    storage_path = f"{current_user.id}/{resume_id}.pdf"
+
+    await supabase.storage.from_("Resumes").upload(
+        path=storage_path,
+        file=pdf_bytes,
+        file_options={
+            "content-type": "application/pdf",
+            "upsert": "false"
+        }
+    )
+
     resume = Resume(
+        id=resume_id,
         user_id=current_user.id,
-        filename=clean_filename(file.filename),
+        filename=filename,
+        storage_path=storage_path,
         text=extracted_text,
     )
-    session.add(resume)
-    await session.commit()
-    await session.refresh(resume)
+
+    try:
+        session.add(resume)
+        await session.commit()
+        await session.refresh(resume)
+
+    except Exception:
+        await session.rollback()
+        await supabase.storage.from_("Resumes").remove([storage_path])
+        raise
+
     return resume
 
 
-async def get_owned_resume(resume_id: uuid.UUID, session: AsyncSession, current_user: User) -> Resume:
-    result = await session.exec(
-        select(Resume).where(Resume.id == resume_id, Resume.user_id == current_user.id)
-    )
+async def get_owned_resume_service(resume_id: uuid.UUID, session: AsyncSession, current_user: User, supabase) -> ResumeRead:
+    result = await session.exec(select(Resume).where(Resume.id == resume_id, Resume.user_id == current_user.id))
     resume = result.first()
+
     if not resume:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
-    return resume
 
+    pdf_url = None
 
-async def list_resumes_service(session: AsyncSession, current_user: User) -> list[Resume]:
-    result = await session.exec(
-        select(Resume)
-        .where(Resume.user_id == current_user.id)
-        .order_by(col(Resume.created_at).desc())
+    if resume.storage_path:
+        pdf_url = await generate_resume_signed_url(resume=resume, supabase=supabase)
+
+    return ResumeRead(
+        id=resume.id,
+        filename=resume.filename,
+        text=resume.text,
+        parsed_data=resume.parsed_data,
+        created_at=resume.created_at,
+        pdf_url=pdf_url
     )
-    return list(result.all())
 
 
-async def delete_resume_service(resume_id: uuid.UUID, session: AsyncSession, current_user: User) -> None:
-    resume = await get_owned_resume(resume_id, session, current_user)
+async def list_resumes_service(session: AsyncSession, current_user: User, supabase) -> list[ResumeSummary]:
+    result = await session.exec(select(Resume).where(Resume.user_id == current_user.id).order_by(col(Resume.created_at).desc()))
+    resumes = result.all()
+    resume_summaries = []
+
+    for resume in resumes:
+        pdf_url = None
+
+        if resume.storage_path:
+            pdf_url = await generate_resume_signed_url(
+                resume=resume,
+                supabase=supabase
+            )
+
+        resume_summaries.append(
+            ResumeSummary(
+                id=resume.id,
+                filename=resume.filename,
+                created_at=resume.created_at,
+                pdf_url=pdf_url
+            )
+        )
+
+    return resume_summaries
+
+async def delete_resume_service(resume_id: uuid.UUID, session: AsyncSession, current_user: User, supabase) -> None:
+    result = await session.exec(select(Resume).where(Resume.id == resume_id, Resume.user_id == current_user.id))
+    resume = result.first()
+
+    if not resume:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume not found."
+        )
+
+    try:
+        if resume.storage_path:
+            await supabase.storage.from_("Resumes").remove(
+                [resume.storage_path]
+            )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Failed to delete resume from storage."
+        ) from e
+
     await session.delete(resume)
     await session.commit()

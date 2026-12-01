@@ -6,18 +6,17 @@ from app.routers.auth import router as auth_router
 from app.routers.resumes import router as resume_router
 from app.core.config import settings
 from app.core.redis import redis_client
-from supabase import create_async_client
+from supabase import acreate_client
 
 @asynccontextmanager
 async def lifespan_handler(app : FastAPI):
-    app.state.supabase = await create_async_client(
+    app.state.supabase = await acreate_client(
         settings.SUPABASE_URL,
         settings.SUPABASE_SECRET_KEY
     )
     try:
         yield
     finally:
-        await app.state.supabase.aclose()
         await redis_client.aclose()
 
 
