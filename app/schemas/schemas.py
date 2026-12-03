@@ -143,3 +143,19 @@ class ResumeSummary(BaseModel):
 
 class ResumeRead(ResumeSummary):
     text: str
+
+
+class ReviewSummary(BaseModel):
+    id: UUID
+    resume_id: UUID
+    target_job: str
+    status: str
+    overall_score: Optional[float] = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ReviewRead(ReviewSummary):
+    job_description: str
+    details: Optional[ReviewResult] = None
