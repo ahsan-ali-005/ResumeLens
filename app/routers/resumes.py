@@ -1,13 +1,12 @@
 import uuid
-from fastapi import APIRouter, UploadFile, status, Request
+from fastapi import APIRouter, status, Request
 from app.core.database import SessionDP
 from app.core.dependencies import CurrentUser
 from app.schemas.schemas import ResumeRead, ResumeSummary
 from app.services.resume import (
     delete_resume_service,
     get_owned_resume_service,
-    list_resumes_service,
-    upload_resume_service,
+    list_resumes_service
 )
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
