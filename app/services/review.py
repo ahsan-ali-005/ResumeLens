@@ -3,7 +3,7 @@ from fastapi import HTTPException, UploadFile, status
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models.models import Resume, Review, ReviewStatus, User
-from app.schemas.schemas import ParsedResume, ReviewResult
+from app.schemas.schemas import ParsedResume, ReviewRead, ReviewResult, ReviewSummary
 from app.services.resume import upload_resume_service
 from app.services.llm import (
     resume_parse_service,
@@ -136,3 +136,57 @@ async def existing_resume_review_service(resume_id: uuid.UUID, target_job: str, 
     job_description=job_description,
     session=session
     )
+
+
+
+async def get_resume_reviews_service(resume_id: uuid.UUID, session: AsyncSession, current_user: User) -> list[ReviewSummary]:
+
+    result = await session.exec(
+        select(Resume).where(
+            Resume.id == resume_id,
+            Resume.user_id == current_user.id
+        )
+    )
+    resume = result.first()
+
+    if not resume:
+        raise HTTPException(
+            status_code=404,
+            detail="Resume not found."
+        )
+
+    result = await session.exec(
+        select(Review)
+        .where(Review.resume_id == resume_id)
+        .order_by(Review.created_at.desc())
+    )
+
+    reviews = result.all()
+
+    return [
+        ReviewSummary.model_validate(review)
+        for review in reviews
+    ]
+
+
+
+async def get_review_details_service(review_id: uuid.UUID, session: AsyncSession, current_user: User) -> ReviewRead:
+
+    result = await session.exec(
+        select(Review)
+        .join(Resume)
+        .where(
+            Review.id == review_id,
+            Resume.user_id == current_user.id,
+        )
+    )
+
+    review = result.first()
+
+    if not review:
+        raise HTTPException(
+            status_code=404,
+            detail="Review not found.",
+        )
+
+    return ReviewRead.model_validate(review)

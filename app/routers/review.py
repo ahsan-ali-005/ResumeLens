@@ -2,8 +2,11 @@ import uuid
 from fastapi import Request, UploadFile, status, APIRouter, File, Form
 from app.core.database import SessionDP
 from app.core.dependencies import CurrentUser
+from app.schemas.schemas import ReviewRead, ReviewSummary
 from app.services.review import (
     existing_resume_review_service,
+    get_resume_reviews_service,
+    get_review_details_service,
     process_resume_review_service,
 )
 
@@ -36,4 +39,26 @@ async def existing_resume_review(current_user: CurrentUser, session: SessionDP, 
         session=session
     )
 
+    return result
+
+
+@router.get("/{resume_id}/reviews", response_model=list[ReviewSummary])
+async def get_resume_reviews(resume_id: uuid.UUID, current_user: CurrentUser, session: SessionDP):
+    result = await get_resume_reviews_service(
+        resume_id=resume_id,
+        session=session,
+        current_user=current_user,
+    )
+
+    return result
+
+
+@router.get("/{review_id}", response_model=ReviewRead)
+async def get_review_details(review_id: uuid.UUID, current_user: CurrentUser, session: SessionDP):
+    result = await get_review_details_service(
+        review_id=review_id,
+        session=session,
+        current_user=current_user,
+    )
+    
     return result
