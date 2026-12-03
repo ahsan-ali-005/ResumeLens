@@ -11,7 +11,7 @@ llm = ChatGoogleGenerativeAI(model=settings.LLM_MODEL)
 resume_parser_model = llm.with_structured_output(ParsedResume)
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-parsing_prompt_path = BASE_DIR / "templates" / "prompts" / "resume_parsing_prompt.txt"
+parsing_prompt_path = BASE_DIR / "app" / "templates" / "prompts" / "resume_parsing_prompt.txt"
 
 resume_parsing_prompt = ChatPromptTemplate.from_messages([
     ("system", parsing_prompt_path.read_text(encoding="utf-8")),
@@ -26,7 +26,7 @@ async def resume_parse_service(resume_text: str) -> ParsedResume:
 
 
 resume_review_model = llm.with_structured_output(ReviewResult)
-review_prompt_path = BASE_DIR / "templates" / "prompts" / "resume_review_prompt.txt"
+review_prompt_path = BASE_DIR / "app" / "templates" / "prompts" / "resume_review_prompt.txt"
 
 resume_review_prompt = ChatPromptTemplate.from_messages([
     ("system", review_prompt_path.read_text(encoding="utf-8")),
@@ -36,5 +36,5 @@ resume_review_prompt = ChatPromptTemplate.from_messages([
 resume_review_chain = resume_review_prompt | resume_review_model
 
 async def resume_review_service(parsed_resume: ParsedResume, target_job: str, job_description: str):
-    result = await resume_review_chain.ainvoke({"parsed_resume": parsed_resume.model_dump_json(indent=2), "target_job": target_job, "job_descripiton": job_description})
+    result = await resume_review_chain.ainvoke({"parsed_resume": parsed_resume.model_dump_json(indent=2), "target_job": target_job, "job_description": job_description})
     return result

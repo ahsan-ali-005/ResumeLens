@@ -4,6 +4,7 @@ from app.core.middlewares import RequestTimeMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers.auth import router as auth_router
 from app.routers.resumes import router as resume_router
+from app.routers.review import router as review_router
 from app.core.config import settings
 from app.core.redis import redis_client
 from supabase import acreate_client
@@ -23,6 +24,7 @@ async def lifespan_handler(app : FastAPI):
 app = FastAPI(lifespan=lifespan_handler)
 app.include_router(auth_router)
 app.include_router(resume_router)
+app.include_router(review_router)
 app.add_middleware(RequestTimeMiddleware)
 app.add_middleware(
     CORSMiddleware,

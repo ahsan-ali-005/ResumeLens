@@ -13,11 +13,6 @@ from app.services.resume import (
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
 
 
-@router.post("", response_model=ResumeSummary, status_code=status.HTTP_201_CREATED)
-async def upload_resume(file: UploadFile, current_user: CurrentUser, session: SessionDP, request: Request):
-    result = await upload_resume_service(file=file, session=session, current_user=current_user, supabase=request.app.state.supabase)
-    return result
-
 @router.get("", response_model=list[ResumeSummary])
 async def list_resumes(current_user: CurrentUser, session: SessionDP, request: Request):
     result = await list_resumes_service(session=session, current_user=current_user, supabase=request.app.state.supabase)
