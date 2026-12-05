@@ -10,5 +10,5 @@ celery_app = Celery(
     "ResumeLens",
     backend=CELERY_BACKEND,
     broker=CELERY_BROKER,
-    include=["app.tasks.email_tasks"]
+    include=["app.tasks.email_tasks", "app.tasks.review_tasks"]
 )

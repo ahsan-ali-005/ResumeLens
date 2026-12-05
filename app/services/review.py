@@ -5,10 +5,12 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models.models import Resume, Review, ReviewStatus, User
 from app.schemas.schemas import ParsedResume, ReviewRead, ReviewResult, ReviewSummary
 from app.services.resume import upload_resume_service
+from app.core.database import async_session
 from app.services.llm import (
     resume_parse_service,
     resume_review_service,
 )
+
 
 
 logger = logging.getLogger(__name__)
@@ -25,7 +27,11 @@ def calculate_overall_score(review: ReviewResult) -> float:
     return round(sum(scores) / len(scores), 2)
 
 
-async def _generate_and_save_review(resume: Resume, parsed_resume: ParsedResume, target_job: str, job_description: str, session: AsyncSession) -> Review:
+
+
+async def create_pending_review_service(resume: Resume, target_job: str, job_description: str, session: AsyncSession) -> Review:
+
+    from app.tasks.review_tasks import process_resume_review_task
 
     review = Review(
         resume_id=resume.id,
@@ -38,41 +44,12 @@ async def _generate_and_save_review(resume: Resume, parsed_resume: ParsedResume,
     await session.commit()
     await session.refresh(review)
 
-    review_id = review.id
+    process_resume_review_task.delay(
+        resume_id=str(resume.id),
+        review_id=str(review.id),
+    )
 
-    try:
-        review_result = await resume_review_service(
-            parsed_resume=parsed_resume,
-            target_job=target_job,
-            job_description=job_description,
-        )
-
-        overall_score = calculate_overall_score(review_result)
-        review.details = review_result.model_dump(mode="json")
-        review.overall_score = overall_score
-        review.status = ReviewStatus.DONE.value
-
-        await session.commit()
-        await session.refresh(review)
-
-        return review
-
-    except Exception as e:
-        logger.exception("Resume review generation failed")
-        await session.rollback()
-
-        failed_review = await session.get(Review, review_id)
-
-        if failed_review:
-            failed_review.status = ReviewStatus.FAILED.value
-            failed_review.error = "Review generation failed. Please try again."
-            await session.commit()
-
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Failed to generate resume review.",
-        ) from e
-
+    return review
 
 
 
@@ -82,27 +59,15 @@ async def process_resume_review_service(file: UploadFile, target_job: str, job_d
         file=file,
         session=session,
         current_user=current_user,
-        supabase=supabase
+        supabase=supabase,
     )
 
-    parsed_resume = await resume_parse_service(
-        resume_text=resume.text
+    return await create_pending_review_service(
+        resume=resume,
+        target_job=target_job,
+        job_description=job_description,
+        session=session,
     )
-
-    resume.parsed_data = parsed_resume.model_dump(mode="json")
-
-    session.add(resume)
-    await session.commit()
-    await session.refresh(resume)
-
-    return await _generate_and_save_review(
-    resume=resume,
-    parsed_resume=parsed_resume,
-    target_job=target_job,
-    job_description=job_description,
-    session=session
-    )
-
 
 
 async def existing_resume_review_service(resume_id: uuid.UUID, target_job: str, job_description: str, session: AsyncSession, current_user: User) -> Review:
@@ -110,33 +75,30 @@ async def existing_resume_review_service(resume_id: uuid.UUID, target_job: str, 
     result = await session.exec(
         select(Resume).where(
             Resume.id == resume_id,
-            Resume.user_id == current_user.id
+            Resume.user_id == current_user.id,
         )
     )
+
     resume = result.first()
 
     if not resume:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Resume not found."
+            detail="Resume not found.",
         )
 
     if not resume.parsed_data:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Resume has not been parsed yet."
+            detail="Resume has not been parsed yet.",
         )
 
-    parsed_resume = ParsedResume.model_validate(resume.parsed_data)
-
-    return await _generate_and_save_review(
-    resume=resume,
-    parsed_resume=parsed_resume,
-    target_job=target_job,
-    job_description=job_description,
-    session=session
+    return await create_pending_review_service(
+        resume=resume,
+        target_job=target_job,
+        job_description=job_description,
+        session=session,
     )
-
 
 
 async def get_resume_reviews_service(resume_id: uuid.UUID, session: AsyncSession, current_user: User) -> list[ReviewSummary]:
@@ -190,3 +152,78 @@ async def get_review_details_service(review_id: uuid.UUID, session: AsyncSession
         )
 
     return ReviewRead.model_validate(review)
+
+
+async def process_resume_review_task_service(
+    resume_id: str,
+    review_id: str,
+):
+
+    async with async_session() as session:
+
+        resume_uuid = uuid.UUID(resume_id)
+        review_uuid = uuid.UUID(review_id)
+
+        resume = await session.get(Resume, resume_uuid)
+        review = await session.get(Review, review_uuid)
+
+        if not resume or not review:
+            raise ValueError("Resume or Review not found.")
+
+        if review.resume_id != resume.id:
+            raise ValueError("Review does not belong to this resume.")
+
+        try:
+            review.status = ReviewStatus.PENDING.value
+            review.error = None
+            await session.commit()
+
+            if not resume.parsed_data:
+
+                parsed_resume = await resume_parse_service(
+                    resume_text=resume.text,
+                )
+
+                resume.parsed_data = parsed_resume.model_dump(mode="json")
+
+                session.add(resume)
+                await session.commit()
+
+            else:
+                parsed_resume = ParsedResume.model_validate(
+                    resume.parsed_data
+                )
+
+            review_result = await resume_review_service(
+                parsed_resume=parsed_resume,
+                target_job=review.target_job,
+                job_description=review.job_description,
+            )
+
+            review.details = review_result.model_dump(mode="json")
+            review.overall_score = calculate_overall_score(review_result)
+            review.status = ReviewStatus.DONE.value
+            review.error = None
+
+            await session.commit()
+
+            return {
+                "review_id": str(review.id),
+                "status": review.status,
+            }
+
+        except Exception:
+
+            logger.exception("Background resume review failed")
+
+            await session.rollback()
+
+            failed_review = await session.get(Review, review_uuid)
+
+            if failed_review:
+                failed_review.status = ReviewStatus.FAILED.value
+                failed_review.error = "Review processing failed."
+
+                await session.commit()
+
+            raise
