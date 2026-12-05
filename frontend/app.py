@@ -1,0 +1,127 @@
+import streamlit as st
+from pages.landing import show_landing_page
+from pages.login import show_login_page
+from pages.signup import show_signup_page
+
+
+st.set_page_config(
+    page_title="ResumeLens | AI Resume Intelligence",
+    page_icon="📄",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
+st.markdown("""
+<style>
+    .stApp {
+        background-color: #FBFCFF;
+        color: #172554;
+    }
+
+    [data-testid="stHeader"] {
+        background: transparent;
+    }
+
+    .block-container {
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    [data-testid="stForm"] {
+        background: white;
+        border: 1px solid #E8EAF2;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 8px 30px rgba(29, 41, 76, 0.04);
+    }
+
+    [data-testid="stWidgetLabel"] p {
+        color: #344054 !important;
+        font-weight: 600 !important;
+    }
+
+    /* --- INPUT FIELDS KO WHITE KARNE KE LIYE --- */
+    div[data-baseweb="input"],
+    div[data-baseweb="base-input"],
+    input {
+        background-color: #FFFFFF !important;
+        color: #172554 !important;
+        -webkit-text-fill-color: #172554 !important;
+    }
+
+    div[data-baseweb="input"] {
+        border: 1px solid #DDE1EB !important;
+        border-radius: 10px !important;
+    }
+
+    div[data-baseweb="input"]:focus-within {
+        border-color: #635BFF !important;
+        box-shadow: 0 0 0 1px #635BFF !important;
+    }
+
+    input::placeholder {
+        color: #98A2B3 !important;
+        -webkit-text-fill-color: #98A2B3 !important;
+    }
+
+    /* Password eye icon container */
+    div[data-baseweb="input"] button {
+        background-color: transparent !important;
+        color: #667085 !important;
+    }
+
+    /* --- PRIMARY BUTTONS (Sign In & Create Account) -> #635BFF --- */
+    button[kind="primary"],
+    button[kind="primaryFormSubmit"],
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primaryFormSubmit"] {
+        background-color: #635BFF !important;
+        border: 1px solid #635BFF !important;
+        color: #FFFFFF !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        min-height: 46px !important;
+    }
+
+    button[kind="primary"]:hover,
+    button[kind="primaryFormSubmit"]:hover,
+    [data-testid="stBaseButton-primary"]:hover,
+    [data-testid="stBaseButton-primaryFormSubmit"]:hover {
+        background-color: #5148E5 !important;
+        border-color: #5148E5 !important;
+        color: #FFFFFF !important;
+    }
+
+    /* --- SECONDARY BUTTONS (Back to home, Sign in toggle) --- */
+    button[kind="secondary"],
+    [data-testid="stBaseButton-secondary"] {
+        background-color: #FFFFFF !important;
+        color: #172554 !important;
+        border: 1px solid #DDE1EB !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        min-height: 44px !important;
+    }
+
+    button[kind="secondary"]:hover,
+    [data-testid="stBaseButton-secondary"]:hover {
+        background-color: #F8F9FD !important;
+        border-color: #635BFF !important;
+        color: #635BFF !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+if "page" not in st.session_state:
+    st.session_state["page"] = "landing"
+
+
+if st.session_state["page"] == "landing":
+    show_landing_page()
+
+elif st.session_state["page"] == "login":
+    show_login_page()
+
+elif st.session_state["page"] == "signup":
+    show_signup_page()
