@@ -1,9 +1,23 @@
 import time
 import streamlit as st
-from services.auth_service import login_user
+from services.auth_service import get_current_user, login_user
 
 
 def show_login_page():
+
+    verification_status = st.session_state.pop(
+    "verification_status", None)
+
+    if verification_status == "success":
+        st.success("Email verified successfully! You can now login.")
+
+    elif verification_status == "already_verified":
+        st.info("Your email is already verified. Please login.")
+
+    elif verification_status == "failed":
+        st.error("Verification link is invalid or expired. Please try again.")
+
+
     st.markdown("""
     <style>
     .auth-container {
@@ -93,12 +107,19 @@ def show_login_page():
                             if isinstance(response, dict) and response.get("error"):
                                 st.error(response["error"])
                             else:
-                                # JWT token aur user info session_state mein save karein
-                                if isinstance(response, dict):
-                                    st.session_state["access_token"] = response.get("access_token")
-                                    st.session_state["user"] = response.get("user")
-                                
-                                st.session_state["is_authenticated"] = True
+                                access_token = response.get("access_token")
+
+                                if not access_token:
+                                    st.error("Login failed. Access token not received.")
+                                else:
+                                    st.session_state["access_token"] = access_token
+
+                                    user = get_current_user()
+                                    st.session_state["user"] = user
+                                    st.session_state["is_authenticated"] = True
+                                    st.session_state["page"] = "dashboard"
+                                    st.rerun()
+                                    
                                 st.success("Signed in successfully!")
                                 time.sleep(0.8)
                                 st.session_state["page"] = "dashboard"

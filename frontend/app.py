@@ -4,12 +4,22 @@ from pages.login import show_login_page
 from pages.signup import show_signup_page
 
 
+
 st.set_page_config(
     page_title="ResumeLens | AI Resume Intelligence",
     page_icon="📄",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+
+# Handle email verification redirect
+verification = st.query_params.get("verification")
+
+if verification:
+    st.session_state["verification_status"] = verification
+    st.session_state["page"] = "login"
+    st.query_params.clear()
+    
 
 st.markdown("""
 <style>

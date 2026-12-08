@@ -107,12 +107,12 @@ def show_signup_page():
                                 password=password
                             )
 
-                            # Agar register_user dict return karta hai (e.g., {"success": True} ya {"error": "..."})
                             if isinstance(response, dict) and response.get("error"):
                                 st.error(response["error"])
                             else:
-                                st.success("Account created successfully! Redirecting to login...")
-                                time.sleep(1.2)
+                                st.success(response.get("message", "Registration successful!"))
+                                st.info("Please verify your email before logging in.")
+                                time.sleep(2)
                                 st.session_state["page"] = "login"
                                 st.rerun()
 

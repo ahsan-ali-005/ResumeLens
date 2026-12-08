@@ -7,7 +7,8 @@ from app.services.user import get_user_by_email
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.schemas.schemas import ResetPasswordRequest
 from app.tasks.email_tasks import send_confirmation_email_task, send_password_reset_email_task
-
+from fastapi.responses import RedirectResponse
+from app.core.config import settings
 
 VERIFY_EMAIL_SALT = "email-verification"
 PASSWORD_RESET_SALT = "password-reset"
@@ -64,14 +65,24 @@ async def verify_email_service(token: str, session: AsyncSession):
     user = await get_user_by_email(email=email, session=session)
 
     if not user:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User not Registered.")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="User not Registered."
+        )
 
     if user.is_verified:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is already verified!")
+        return RedirectResponse(
+            url=f"{settings.FRONTEND_URL}/?verification=already_verified",
+            status_code=status.HTTP_303_SEE_OTHER
+        )
 
     user.is_verified = True
     await session.commit()
-    return {"message" : "Email Verified Successfully!"}
+
+    return RedirectResponse(
+        url=f"{settings.FRONTEND_URL}/?verification=success",
+        status_code=status.HTTP_303_SEE_OTHER
+    )
 
 
 async def forgot_password_service(email: EmailStr, session: AsyncSession):
