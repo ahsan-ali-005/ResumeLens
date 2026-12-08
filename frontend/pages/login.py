@@ -17,6 +17,12 @@ def show_login_page():
     elif verification_status == "failed":
         st.error("Verification link is invalid or expired. Please try again.")
 
+    reset_success = st.session_state.pop("reset_success", None)
+
+    if reset_success:
+        st.success(reset_success)
+        st.info("You can now login using your new password.")
+
 
     st.markdown("""
     <style>
@@ -129,6 +135,14 @@ def show_login_page():
                             st.error(f"Login failed: {str(e)}")
 
         st.markdown('<div class="auth-footer-text">Don\'t have an account?</div>', unsafe_allow_html=True)
+
+        if st.button(
+            "Forgot your password?",
+            key="forgot_password_btn",
+            type="tertiary"
+        ):
+            st.session_state["page"] = "forgot_password"
+            st.rerun()
 
         if st.button("Create an account", key="to_signup_btn", use_container_width=True):
             st.session_state["page"] = "signup"

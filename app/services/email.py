@@ -50,7 +50,7 @@ async def send_confirmation_email_service(name: str, email: str, token: str):
 
 async def send_password_reset_email_service(name: str, email: str, token: str):
 
-    reset_url = f"{FRONTEND_URL}/auth/reset-password?token={token}"
+    reset_url = f"{FRONTEND_URL}/?page=reset-password&token={token}"
     template = templates_dir.get_template("password_reset.html")
     html_content = template.render(name=name, reset_url=reset_url)
 

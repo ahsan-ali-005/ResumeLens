@@ -2,7 +2,10 @@ import streamlit as st
 from pages.landing import show_landing_page
 from pages.login import show_login_page
 from pages.signup import show_signup_page
-
+from pages.dashboard import show_dashboard_page
+from components.sidebar import show_sidebar
+from pages.forgot_password import show_forgot_password_page
+from pages.reset_password import show_reset_password_page
 
 
 st.set_page_config(
@@ -12,12 +15,21 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Handle email verification redirect
+
 verification = st.query_params.get("verification")
 
 if verification:
     st.session_state["verification_status"] = verification
     st.session_state["page"] = "login"
+    st.query_params.clear()
+
+
+requested_page = st.query_params.get("page")
+reset_token = st.query_params.get("token")
+
+if requested_page == "reset-password" and reset_token:
+    st.session_state["reset_token"] = reset_token
+    st.session_state["page"] = "reset_password"
     st.query_params.clear()
     
 
@@ -126,6 +138,15 @@ st.markdown("""
 if "page" not in st.session_state:
     st.session_state["page"] = "landing"
 
+dashboard_pages = ["dashboard", "resumes", "reviews", "settings"]
+
+if st.session_state["page"] in dashboard_pages:
+    if not st.session_state.get("access_token"):
+        st.session_state["page"] = "login"
+        st.session_state["is_authenticated"] = False
+
+if st.session_state["page"] in dashboard_pages:
+    show_sidebar()
 
 if st.session_state["page"] == "landing":
     show_landing_page()
@@ -135,3 +156,12 @@ elif st.session_state["page"] == "login":
 
 elif st.session_state["page"] == "signup":
     show_signup_page()
+    
+elif st.session_state["page"] == "dashboard":
+    show_dashboard_page()
+
+elif st.session_state["page"] == "forgot_password":
+    show_forgot_password_page()
+
+elif st.session_state["page"] == "reset_password":
+    show_reset_password_page()

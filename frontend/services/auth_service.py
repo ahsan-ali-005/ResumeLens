@@ -29,3 +29,29 @@ def get_current_user():
         method="GET",
         endpoint="/auth/me"
     )
+
+
+def forgot_password(email: str):
+    return api_request(
+        "POST",
+        "/auth/forgot-password",
+        json={"email": email}
+    )
+
+
+def reset_password(token: str, new_password: str, confirm_password: str):
+    return api_request(
+        "POST",
+        "/auth/reset-password",
+        json={
+            "token": token,
+            "new_password": new_password,
+            "confirm_password": confirm_password
+        }
+    )
+
+def logout_user():
+    return api_request(
+        "POST",
+        "/auth/logout"
+    )
