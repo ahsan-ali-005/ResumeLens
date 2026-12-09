@@ -6,6 +6,7 @@ from pages.dashboard import show_dashboard_page
 from components.sidebar import show_sidebar
 from pages.forgot_password import show_forgot_password_page
 from pages.reset_password import show_reset_password_page
+from pages.reviews import show_reviews_page
 
 
 st.set_page_config(
@@ -165,3 +166,6 @@ elif st.session_state["page"] == "forgot_password":
 
 elif st.session_state["page"] == "reset_password":
     show_reset_password_page()
+
+elif st.session_state["page"] == "reviews":
+    show_reviews_page()
