@@ -159,3 +159,20 @@ class ReviewSummary(BaseModel):
 class ReviewRead(ReviewSummary):
     job_description: str
     details: Optional[ReviewResult] = None
+
+
+class RecentReviewRead(BaseModel):
+    id: str
+    resume_id: str
+    resume_filename: str
+    target_job: str
+    status: str
+    overall_score: Optional[float] = None
+    created_at: datetime
+
+
+class DashboardSummary(BaseModel):
+    total_resumes: int
+    total_reviews: int
+    average_score: Optional[float] = None
+    recent_reviews: list[RecentReviewRead]
