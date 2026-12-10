@@ -162,6 +162,11 @@ def show_reviews_page():
 
     st.title("Review History")
     st.caption("View and manage your previous AI resume reviews.")
+    
+    if st.button("← My Resumes"):
+        st.session_state.pop("selected_review_id", None)
+        st.session_state["page"] = "resumes"
+        st.rerun()
 
     selected_review_id = st.session_state.get("selected_review_id")
 
@@ -190,9 +195,32 @@ def show_reviews_page():
             st.warning("No valid resume records were found.")
             return
 
+        saved_resume_id = st.session_state.get("selected_resume_id")
+
+        default_resume_name = next(
+            (
+                name for name, resume_id in resume_options.items()
+                if str(resume_id) == str(saved_resume_id)
+            ),
+            list(resume_options.keys())[0]
+        )
+
+        if (
+            "review_resume_selector" not in st.session_state
+            or st.session_state["review_resume_selector"] not in resume_options
+            or (
+                saved_resume_id
+                and str(resume_options.get(
+                    st.session_state["review_resume_selector"]
+                )) != str(saved_resume_id)
+            )
+        ):
+            st.session_state["review_resume_selector"] = default_resume_name
+
         selected_resume_name = st.selectbox(
             "Select Resume",
-            options=list(resume_options.keys())
+            options=list(resume_options.keys()),
+            key="review_resume_selector"
         )
 
         selected_resume_id = resume_options[selected_resume_name]

@@ -154,38 +154,35 @@ async def get_review_details_service(review_id: uuid.UUID, session: AsyncSession
     return ReviewRead.model_validate(review)
 
 
+
 async def process_resume_review_task_service(
     resume_id: str,
     review_id: str,
 ):
-
     async with async_session() as session:
-
         resume_uuid = uuid.UUID(resume_id)
         review_uuid = uuid.UUID(review_id)
 
-        resume = await session.get(Resume, resume_uuid)
-        review = await session.get(Review, review_uuid)
-
-        if not resume or not review:
-            raise ValueError("Resume or Review not found.")
-
-        if review.resume_id != resume.id:
-            raise ValueError("Review does not belong to this resume.")
-
         try:
+            resume = await session.get(Resume, resume_uuid)
+            review = await session.get(Review, review_uuid)
+
+            if not resume or not review:
+                raise ValueError("Resume or Review not found.")
+
+            if review.resume_id != resume.id:
+                raise ValueError("Review does not belong to this resume.")
+
             review.status = ReviewStatus.PENDING.value
             review.error = None
             await session.commit()
 
             if not resume.parsed_data:
-
                 parsed_resume = await resume_parse_service(
                     resume_text=resume.text,
                 )
 
                 resume.parsed_data = parsed_resume.model_dump(mode="json")
-
                 session.add(resume)
                 await session.commit()
 
@@ -213,7 +210,6 @@ async def process_resume_review_task_service(
             }
 
         except Exception:
-
             logger.exception("Background resume review failed")
 
             await session.rollback()
@@ -223,7 +219,6 @@ async def process_resume_review_task_service(
             if failed_review:
                 failed_review.status = ReviewStatus.FAILED.value
                 failed_review.error = "Review processing failed."
-
                 await session.commit()
 
             raise

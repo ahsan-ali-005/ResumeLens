@@ -38,7 +38,7 @@ def create_resume_review(
 def get_resume_reviews(resume_id: str):
     return api_request(
         method="GET",
-        endpoint=f"/resumes/{resume_id}/reviews"
+        endpoint=f"/review/{resume_id}/reviews"
     )
 
 
