@@ -55,3 +55,19 @@ def logout_user():
         "POST",
         "/auth/logout"
     )
+
+
+def change_password(
+    current_password: str,
+    new_password: str,
+    confirm_password: str
+):
+    return api_request(
+        method="POST",
+        endpoint="/auth/change-password",
+        json={
+            "current_password": current_password,
+            "new_password": new_password,
+            "confirm_password": confirm_password
+        }
+    )

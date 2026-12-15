@@ -8,6 +8,7 @@ from pages.forgot_password import show_forgot_password_page
 from pages.reset_password import show_reset_password_page
 from pages.reviews import show_reviews_page
 from pages.resumes import show_resumes_page
+from pages.settings import show_settings_page
 
 
 st.set_page_config(
@@ -173,3 +174,6 @@ elif st.session_state["page"] == "reviews":
 
 elif st.session_state["page"] == "resumes":
     show_resumes_page()
+
+elif st.session_state["page"] == "settings":
+    show_settings_page()
