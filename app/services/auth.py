@@ -5,7 +5,7 @@ from app.core.security import blacklist_token, create_token, create_signed_token
 from app.models.models import User
 from app.services.user import get_user_by_email
 from sqlmodel.ext.asyncio.session import AsyncSession
-from app.schemas.schemas import ResetPasswordRequest
+from app.schemas.schemas import ChangePasswordRequest, ResetPasswordRequest
 from app.tasks.email_tasks import send_confirmation_email_task, send_password_reset_email_task
 from fastapi.responses import RedirectResponse
 from app.core.config import settings
@@ -120,3 +120,43 @@ async def password_reset_service(data: ResetPasswordRequest, session: AsyncSessi
     await session.refresh(user)
 
     return {"message": "Password has been reset successfully."}
+
+
+
+async def change_password_service(
+    data: ChangePasswordRequest,
+    current_user: User,
+    session: AsyncSession
+):
+    user = await session.get(User, current_user.id)
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found."
+        )
+
+    if not verify_password(
+        plain_password=data.current_password,
+        hashed_password=user.password_hash
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect."
+        )
+
+    if verify_password(
+        plain_password=data.new_password,
+        hashed_password=user.password_hash
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="New password must be different from current password."
+        )
+
+    user.password_hash = hash_password(data.new_password)
+
+    session.add(user)
+    await session.commit()
+
+    return {"message": "Password changed successfully."}

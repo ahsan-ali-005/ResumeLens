@@ -1,17 +1,19 @@
 from fastapi import Depends, FastAPI, APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 from app.core.database import SessionDP
-from app.schemas.schemas import CreateUser, ForgotPasswordRequest, ResetPasswordRequest, UserRead
+from app.schemas.schemas import ChangePasswordRequest, CreateUser, ForgotPasswordRequest, ResetPasswordRequest, UserRead
 from app.core.dependencies import CurrentUser, oauth2_scheme
-from app.services.auth import forgot_password_service, login_user_service, logout_user_service, register_user_service, verify_email_service, password_reset_service
+from app.services.auth import change_password_service, forgot_password_service, login_user_service, logout_user_service, register_user_service, verify_email_service, password_reset_service
 
 
 
 router = APIRouter(prefix="/auth" , tags=["Authentication"])
 
+
 @router.get("/me", response_model=UserRead)
 async def read_me(current_user: CurrentUser):
     return current_user
+
 
 @router.post("/register")
 async def register_user(data: CreateUser, session: SessionDP):
@@ -28,6 +30,12 @@ async def login_user(session: SessionDP , user_data: OAuth2PasswordRequestForm =
 @router.post("/logout")
 async def logout_user(token : str = Depends(oauth2_scheme)):
     result = await logout_user_service(token)
+    return result
+
+
+@router.post("/change-password")
+async def change_password(data: ChangePasswordRequest, current_user: CurrentUser, session: SessionDP):
+    result = await change_password_service(data=data, current_user=current_user, session=session)
     return result
 
 
