@@ -45,7 +45,8 @@ async def login_user_service(email: str, password: str, session: AsyncSession):
         if not user.is_verified:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Please Verify Your email first!")
             
-        token = create_token({"sub":email})
+        token = create_token({"sub": email, "ver": user.token_version})
+        
         return {"message": "Login Success" ,"access_token": token, "token_type": "bearer"}
 
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong Email or password!")
@@ -54,8 +55,7 @@ async def login_user_service(email: str, password: str, session: AsyncSession):
 async def logout_user_service(token):
 
     payload = await verify_token(token)
-    exp = payload.get("exp")
-    await blacklist_token(token,exp)
+    await blacklist_token(token=token, exp=payload["exp"])
     return {"message" : "User Logout!"}
 
 
@@ -126,7 +126,8 @@ async def password_reset_service(data: ResetPasswordRequest, session: AsyncSessi
 async def change_password_service(
     data: ChangePasswordRequest,
     current_user: User,
-    session: AsyncSession
+    session: AsyncSession,
+    token: str
 ):
     user = await session.get(User, current_user.id)
 
@@ -154,9 +155,14 @@ async def change_password_service(
             detail="New password must be different from current password."
         )
 
+    
+    payload = await verify_token(token)
     user.password_hash = hash_password(data.new_password)
+    user.token_version += 1
 
     session.add(user)
     await session.commit()
 
-    return {"message": "Password changed successfully."}
+    await blacklist_token(token=token, exp=payload["exp"])
+
+    return {"message": "Password changed successfully. Please login again."}

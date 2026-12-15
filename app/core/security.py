@@ -30,7 +30,7 @@ def create_token(payload: dict):
 
     to_encode = payload.copy()
     expire = datetime.now(timezone.utc) + timedelta(days=1)
-    to_encode.update({"exp" : expire})
+    to_encode.update({"exp" : expire, "ver": payload.get("ver", 0)})
 
     token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return token

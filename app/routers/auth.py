@@ -34,8 +34,8 @@ async def logout_user(token : str = Depends(oauth2_scheme)):
 
 
 @router.post("/change-password")
-async def change_password(data: ChangePasswordRequest, current_user: CurrentUser, session: SessionDP):
-    result = await change_password_service(data=data, current_user=current_user, session=session)
+async def change_password(data: ChangePasswordRequest, current_user: CurrentUser, session: SessionDP, token: str = Depends(oauth2_scheme)):
+    result = await change_password_service(data=data, current_user=current_user, session=session, token=token)
     return result
 
 

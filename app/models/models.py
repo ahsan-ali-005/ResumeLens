@@ -26,6 +26,7 @@ class User(SQLModel, table=True):
     email: EmailStr = Field(unique=True)
     password_hash: str
     is_verified: bool = Field(default=False)
+    token_version: int = Field(default=0)
 
     resumes: List["Resume"] = Relationship(
         back_populates="user",
