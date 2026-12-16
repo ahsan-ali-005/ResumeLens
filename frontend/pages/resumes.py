@@ -1,6 +1,5 @@
 import streamlit as st
 from datetime import datetime
-from components.navbar import show_dashboard_header
 from services.resume_service import get_resumes, delete_resume
 from services.review_service import create_new_review, create_resume_review
 from services.resume_service import get_resume
@@ -212,7 +211,6 @@ def show_resume_card(resume):
 
 
 def show_resumes_page():
-    show_dashboard_header()
 
     st.title("My Resumes")
     st.caption("Upload, manage and review your resumes.")

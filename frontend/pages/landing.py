@@ -166,75 +166,86 @@ def show_landing_page():
         background: white;
     }
 
+
     /* PRODUCT PREVIEW */
 
     .preview-wrapper {
-        margin: 65px auto 110px;
+        margin: 65px auto 100px;
         max-width: 1050px;
+        padding: 0 5px;
     }
 
     .preview-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 17px;
+        gap: 12px;
+        margin-bottom: 20px;
     }
 
     .preview-heading {
-        font-size: 19px;
+        font-size: 20px;
         font-weight: 800;
         color: var(--dark);
+        letter-spacing: -.5px;
     }
 
     .preview-label {
         font-size: 11px;
         font-weight: 700;
-        color: #64748B;
-        background: #EEF1F7;
-        padding: 7px 12px;
+        color: #635BFF;
+        background: #F0EEFF;
+        padding: 8px 13px;
         border-radius: 20px;
+        letter-spacing: .4px;
     }
 
+    /* MAIN REVIEW CARD */
+
     .review-card {
-        background: white;
-        border: 1px solid var(--border);
-        border-radius: 17px;
-        padding: 30px;
-        box-shadow: 0 15px 45px rgba(29, 41, 76, .06);
-        margin-bottom: 16px;
+        background: #FFFFFF;
+        border: 1px solid #E6E8F0;
+        border-radius: 20px;
+        padding: 32px;
+        box-shadow: 0 16px 50px rgba(29, 41, 76, .055);
     }
+
+    /* REVIEW HEADER */
 
     .review-top {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
-        padding-bottom: 23px;
-        border-bottom: 1px solid var(--border);
+        gap: 15px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #EAECF2;
     }
 
     .review-top h3 {
-        font-size: 20px;
+        font-size: 21px;
         font-weight: 800;
         margin: 0;
-        color: var(--dark);
+        color: #172554;
+        letter-spacing: -.5px;
     }
 
     .review-top p {
-        font-size: 12px;
-        color: var(--muted);
-        margin: 6px 0 0;
+        font-size: 13px;
+        color: #8490A5;
+        margin: 7px 0 0;
     }
 
     .completed {
         background: #EAF8F0;
         color: #168653;
-        padding: 7px 13px;
-        border-radius: 20px;
+        padding: 8px 14px;
+        border-radius: 30px;
         font-size: 11px;
         font-weight: 700;
     }
+
+    /* OVERALL SCORE */
 
     .overall {
         display: flex;
@@ -242,11 +253,11 @@ def show_landing_page():
         align-items: center;
         flex-wrap: wrap;
         gap: 20px;
-        background: #F6F5FF;
-        border: 1px solid #EAE8FF;
-        border-radius: 13px;
-        padding: 22px;
-        margin: 22px 0;
+        background: linear-gradient(110deg, #F5F4FF, #F9F8FF);
+        border: 1px solid #E9E6FF;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 25px 0;
     }
 
     .overall-label {
@@ -256,23 +267,34 @@ def show_landing_page():
     }
 
     .overall-score {
-        font-size: 42px;
+        font-size: 46px;
         font-weight: 800;
-        color: var(--primary);
+        color: #635BFF;
         letter-spacing: -2px;
+        margin-top: 5px;
     }
 
     .overall-score small {
         font-size: 16px;
-        color: #8992A5;
+        color: #929BAD;
+        font-weight: 600;
         letter-spacing: 0;
     }
 
+    /* INDIVIDUAL REVIEW SECTIONS */
+
     .review-section {
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 21px;
-        margin-top: 15px;
+        background: #FFFFFF;
+        border: 1px solid #E8EAF2;
+        border-radius: 14px;
+        padding: 23px;
+        margin-top: 16px;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .review-section:hover {
+        border-color: #D4D0FF;
+        box-shadow: 0 5px 18px rgba(29, 41, 76, .035);
     }
 
     .section-heading {
@@ -281,44 +303,44 @@ def show_landing_page():
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
-        margin-bottom: 12px;
+        margin-bottom: 13px;
     }
 
     .section-heading h4 {
         margin: 0;
         font-size: 16px;
-        color: var(--dark);
+        color: #172554;
         font-weight: 800;
     }
 
     .section-score {
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 800;
-        color: #6258E8;
+        color: #635BFF;
         background: #F0EEFF;
-        padding: 6px 11px;
+        padding: 7px 12px;
         border-radius: 20px;
     }
 
     .score-track {
         width: 100%;
-        height: 7px;
+        height: 8px;
         background: #EDF0F5;
         border-radius: 10px;
         overflow: hidden;
-        margin-bottom: 14px;
+        margin-bottom: 15px;
     }
 
     .score-fill {
         height: 100%;
-        background: #635BFF;
+        background: linear-gradient(90deg, #8178FF, #635BFF);
         border-radius: 10px;
     }
 
     .section-description {
         color: #667085;
         font-size: 13px;
-        line-height: 1.8;
+        line-height: 1.85;
         margin: 0;
     }
 
@@ -326,57 +348,111 @@ def show_landing_page():
         font-size: 12px;
         font-weight: 800;
         color: #344054;
-        margin: 16px 0 8px;
+        margin: 18px 0 9px;
     }
 
     .suggestion-list {
-        padding-left: 19px;
+        padding-left: 20px;
         margin: 0;
     }
 
     .suggestion-list li {
         color: #667085;
         font-size: 12px;
-        line-height: 1.9;
+        line-height: 2;
     }
+
+    /* STRENGTHS AND IMPROVEMENTS */
 
     .insight-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 15px;
+        gap: 16px;
         margin-top: 17px;
     }
 
     .insight-card {
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 20px;
-        background: white;
+        border: 1px solid #E8EAF2;
+        border-radius: 14px;
+        padding: 23px;
+        background: #FFFFFF;
     }
 
     .insight-card h4 {
         font-size: 15px;
-        color: var(--dark);
-        margin: 0 0 13px;
+        color: #172554;
+        font-weight: 800;
+        margin: 0 0 14px;
     }
 
     .insight-card ul {
-        padding-left: 18px;
+        padding-left: 19px;
         margin: 0;
     }
 
     .insight-card li {
         font-size: 12px;
-        line-height: 1.9;
+        line-height: 2;
         color: #667085;
     }
 
+    /* MISSING SKILLS */
+
     .missing-skills {
         display: flex;
-        gap: 8px;
+        gap: 9px;
         flex-wrap: wrap;
-        margin-top: 13px;
+        margin-top: 15px;
     }
+
+    .skill-tag {
+        font-size: 11px;
+        font-weight: 700;
+        color: #635BFF;
+        background: #F0EEFF;
+        border: 1px solid #E6E2FF;
+        padding: 8px 12px;
+        border-radius: 8px;
+    }
+
+    /* RESPONSIVE PREVIEW */
+
+    @media (max-width: 768px) {
+        .preview-wrapper {
+            margin: 45px auto 65px;
+        }
+
+        .review-card {
+            padding: 17px;
+            border-radius: 15px;
+        }
+
+        .review-top h3 {
+            font-size: 18px;
+        }
+
+        .overall {
+            padding: 19px;
+        }
+
+        .overall-score {
+            font-size: 39px;
+        }
+
+        .review-section,
+        .insight-card {
+            padding: 17px;
+        }
+
+        .insight-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .preview-heading {
+            font-size: 17px;
+        }
+    }
+
 
     .skill-tag {
         font-size: 11px;
@@ -593,17 +669,101 @@ def show_landing_page():
     # NAVBAR
     # --------------------------------------------------
 
-    render_html("""
-    <div class="navbar">
-        <div class="brand">Resume<span>Lens</span></div>
+    st.markdown(
+        """
+    <style>
+    div[data-testid="stHorizontalBlock"]:has(.nav-row-marker) {
+        align-items: center;
+        padding: 8px 0 16px;
+        border-bottom: 1px solid #E8EAF2;
+        margin-bottom: 16px;
+    }
 
-        <div class="nav-links">
-            <a href="#features">Features</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#get-started">Get started</a>
-        </div>
+    .landing-brand {
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -1.3px;
+        color: #172554;
+        white-space: nowrap;
+    }
+
+    .landing-brand span {
+        color: #635BFF;
+    }
+
+    .landing-links {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 36px;
+    }
+
+    .landing-links a {
+        color: #586174;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 0.2s ease;
+    }
+
+    .landing-links a:hover {
+        color: #635BFF;
+    }
+
+    @media (max-width: 850px) {
+        .landing-links {
+            justify-content: flex-start;
+            gap: 20px;
+            padding: 8px 0;
+        }
+    }
+    </style>
+    """,
+        unsafe_allow_html=True,
+    )
+
+    col_brand, col_links, col_signin, col_signup = st.columns([2.2, 4.5, 1.3, 1.6], vertical_alignment="center")
+
+    with col_brand:
+        st.markdown(
+            '<div class="nav-row-marker landing-brand">Resume<span>Lens</span></div>',
+            unsafe_allow_html=True,
+        )
+
+    with col_links:
+        st.markdown(
+            """
+    <div class="landing-links">
+    <a href="#about">About</a>
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How it works</a>
     </div>
-    """)
+    """,
+            unsafe_allow_html=True,
+        )
+
+    with col_signin:
+        if st.button(
+            "Sign In",
+            key="navbar_signin",
+            type="secondary",
+            use_container_width=True,
+        ):
+            st.session_state["page"] = "login"
+            st.rerun()
+
+    with col_signup:
+        if st.button(
+            "Get Started →",
+            key="navbar_signup",
+            type="primary",
+            use_container_width=True,
+        ):
+            st.session_state["page"] = "signup"
+            st.rerun()
+
+
 
 
     # --------------------------------------------------

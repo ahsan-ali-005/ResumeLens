@@ -1,6 +1,4 @@
 import streamlit as st
-
-from components.navbar import show_dashboard_header
 from services.auth_service import get_current_user, change_password, logout_user
 
 
@@ -142,7 +140,6 @@ def show_account_section():
 
 def show_settings_page():
 
-    show_dashboard_header()
 
     st.title("Settings")
     st.caption("Manage your profile and account security.")
