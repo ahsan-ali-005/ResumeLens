@@ -661,6 +661,19 @@ def show_landing_page():
             font-size: 29px;
         }
     }
+    
+    @media (max-width: 640px) {
+        .hero { padding: 24px 0 16px; }
+        .hero h1 { font-size: clamp(30px, 9vw, 40px); letter-spacing: -1.2px; }
+        .eyebrow { font-size: 11px; padding: 8px 14px; margin-bottom: 18px; }
+        .preview-wrapper { margin: 32px auto 24px; }
+        .section { padding: 36px 0 8px; }
+        .section-heading-main { margin-bottom: 16px; }
+        .feature-card, .step-card { min-height: 0; margin-bottom: 0; }
+        .cta { padding: 40px 18px; margin: 48px 0 16px; }
+        .section-description { font-size: 14px; }
+        .suggestion-list li, .insight-card li { font-size: 13px; }
+    }
     </style>
     """)
 
@@ -711,13 +724,32 @@ def show_landing_page():
         color: #635BFF;
     }
 
-    @media (max-width: 850px) {
+    @media (max-width: 900px) {
+        div[data-testid="stHorizontalBlock"]:has(.nav-row-marker) {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 10px !important;
+        }
+        div[data-testid="stHorizontalBlock"]:has(.nav-row-marker) > div[data-testid="stColumn"] {
+            width: 100% !important;
+            min-width: 0 !important;
+        }
         .landing-links {
-            justify-content: flex-start;
+            justify-content: flex-end;
             gap: 20px;
-            padding: 8px 0;
+            padding-bottom: 14px;
         }
     }
+
+    @media (max-width: 640px) {
+        div[data-testid="stHorizontalBlock"]:has(.nav-row-marker) > div[data-testid="stColumn"]:nth-child(-n+2) {
+            grid-column: 1 / -1;
+        }
+        .landing-brand { text-align: center; }
+        .landing-links { justify-content: center; }
+        .landing-links a { padding: 6px 0; }
+    }
+
     </style>
     """,
         unsafe_allow_html=True,

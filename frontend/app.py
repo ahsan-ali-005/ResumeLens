@@ -134,6 +134,33 @@ st.markdown("""
         border-color: #635BFF !important;
         color: #635BFF !important;
     }
+
+        h1, h2, h3 { overflow-wrap: anywhere; }
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] * {
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 640px) {
+        .block-container { padding: 3.5rem 1rem 2rem !important; }
+        [data-testid="stMain"] h1 { font-size: 1.75rem !important; }
+        [data-testid="stMain"] h2 { font-size: 1.4rem !important; }
+        [data-testid="stMain"] h3 { font-size: 1.15rem !important; }
+        [data-testid="stMetricValue"] { font-size: 1.6rem !important; }
+        [data-testid="stForm"] { padding: 16px; }
+
+        [data-testid="stMain"] [data-testid="stElementContainer"]:has(.stButton, .stLinkButton),
+        [data-testid="stMain"] .stButton,
+        [data-testid="stMain"] .stButton button,
+        [data-testid="stMain"] .stLinkButton,
+        [data-testid="stMain"] .stLinkButton a {
+            width: 100% !important;
+        }
+
+        /* stops iPhone zooming in when you tap an input */
+        input, textarea { font-size: 16px !important; }
+    }
 </style>
 """, unsafe_allow_html=True)
 
