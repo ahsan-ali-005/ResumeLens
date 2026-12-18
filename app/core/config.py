@@ -6,15 +6,8 @@ class Settings(BaseSettings):
     SECRET_KEY : str
     ALGORITHM : str
     REDIS_URL : str
-    MAIL_USERNAME: str
-    MAIL_PASSWORD: str
     MAIL_FROM: str
     RESEND_API_KEY : str
-    MAIL_PORT: int
-    MAIL_SERVER: str
-    MAIL_STARTTLS: bool
-    MAIL_SSL_TLS: bool
-    USE_CREDENTIALS: bool
     DOMAIN_URL : str
     CELERY_BACKEND : str
     CELERY_BROKER : str
