@@ -5,11 +5,11 @@ class Settings(BaseSettings):
     DATABASE_URL : str
     SECRET_KEY : str
     ALGORITHM : str
-    REDIS_PORT : int
-    REDIS_HOST : str
+    REDIS_URL : str
     MAIL_USERNAME: str
     MAIL_PASSWORD: str
     MAIL_FROM: str
+    RESEND_API_KEY : str
     MAIL_PORT: int
     MAIL_SERVER: str
     MAIL_STARTTLS: bool
