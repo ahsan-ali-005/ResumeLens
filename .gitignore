@@ -5,3 +5,4 @@ venv/
 *.py[cod]
 .env
 file.log
+*.sql
