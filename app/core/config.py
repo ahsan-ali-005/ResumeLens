@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     ALGORITHM : str
     REDIS_URL : str
     MAIL_FROM: str
-    RESEND_API_KEY : str
+    BREVO_API_KEY : str
     DOMAIN_URL : str
     CELERY_BACKEND : str
     CELERY_BROKER : str
