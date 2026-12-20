@@ -1,0 +1,14 @@
+venv
+.venv
+.git
+.vscode
+**/.env
+frontend
+alembic
+alembic.ini
+**/__pycache__
+*.log
+*.sql
+Dockerfile
+.dockerignore
+.env.*

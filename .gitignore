@@ -6,3 +6,4 @@ venv/
 .env
 file.log
 *.sql
+.env.*
