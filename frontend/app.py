@@ -1,3 +1,4 @@
+import threading
 import streamlit as st
 from pages.landing import show_landing_page
 from pages.login import show_login_page
@@ -9,6 +10,7 @@ from pages.reset_password import show_reset_password_page
 from pages.reviews import show_reviews_page
 from pages.resumes import show_resumes_page
 from pages.settings import show_settings_page
+from services.api_client import wake_backend
 
 
 st.set_page_config(
@@ -17,6 +19,10 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+
+if "backend_ping_sent" not in st.session_state:
+    st.session_state["backend_ping_sent"] = True
+    threading.Thread(target=wake_backend, daemon=True).start()
 
 
 verification = st.query_params.get("verification")
