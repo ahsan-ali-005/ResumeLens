@@ -71,7 +71,7 @@ def show_new_resume_form():
                         )
 
                     st.session_state["resumes_flash"] = (
-                        "Resume uploaded successfully. Your AI review is processing."
+                        "Resume uploaded successfully. Your AI review is processing. Check out Reviews page for complete review.."
                     )
                     st.rerun()
 

@@ -22,7 +22,7 @@ async def lifespan_handler(app : FastAPI):
         await redis_client.aclose()
 
 
-app = FastAPI(lifespan=lifespan_handler)
+app = FastAPI(lifespan=lifespan_handler, redoc_url=None, docs_url=None, openapi_url=None)
 app.include_router(auth_router)
 app.include_router(resume_router)
 app.include_router(review_router)
